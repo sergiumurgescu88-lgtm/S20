@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ApplicantStatus {
+  NEW
+  CONTACTED
+  INTERVIEW_SCHEDULED
+  HIRED
+  ARCHIVED
+}
+
+enum ModelStatus {
+  ONLINE
+  OFFLINE
+  ON_BREAK
+}
+
+enum StudioLocation {
+  BUCURESTI_UNIRII
+  CLUJ_ANDREI_MURESANU
+  PITESTI_COMPLEX_FORTUNA
+  LA
+  BOGOTA
+  REMOTE
+}
+
+model Applicants {
+  id                String          @id @default(uuid()) @db.Uuid
+  name              String          @db.VarChar(80)
+  whatsapp          String          @db.VarChar(24)
+  email             String          @db.VarChar(160)
+  studio            String          @db.VarChar(80)
+  specialMessage    String?         @db.Text
+  isOver18          Boolean         @default(false)
+  privacyAccepted   Boolean         @default(false)
+  anspdcpReference  String          @default("ANSPDCP nr. 0017147") @db.VarChar(48)
+  status            ApplicantStatus @default(NEW)
+  assignedRecruiter String          @default("Manager Robert Vanderty") @db.VarChar(80)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@index([studio])
+}
+
+model Models {
+  id                 String         @id @default(uuid()) @db.Uuid
+  stageName          String         @unique @db.VarChar(60)
+  legalName          String         @db.VarChar(100)
+  location           StudioLocation
+  status             ModelStatus    @default(OFFLINE)
+  commissionRate     Int            @default(55)
+  guaranteeTargetRon Int            @default(10000)
+  sparkEnabled       Boolean        @default(true)
+  joinedAt           DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(6)
+
+  earnings Earnings[]
+
+  @@index([location, status])
+}
+
+model Earnings {
+  id                String   @id @default(uuid()) @db.Uuid
+  modelId           String   @db.Uuid
+  periodDate        DateTime @db.Date
+  grossUsd          Decimal  @db.Decimal(12, 2)
+  netModelUsd       Decimal  @db.Decimal(12, 2)
+  netModelRon       Decimal  @db.Decimal(12, 2)
+  commissionApplied Int
+  sparkAssisted     Boolean  @default(true)
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+
+  model Models @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([modelId, periodDate])
+  @@index([periodDate])
+}

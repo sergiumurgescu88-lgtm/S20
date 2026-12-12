@@ -1,0 +1,6 @@
+{
+  "name": "Studio20 Spark",
+  "description": "Platforma premium de cariere și ecosistem digital Studio20 Spark. Câștiguri reale, minim garantat 10.000 de lei și comision de până la 70%.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
